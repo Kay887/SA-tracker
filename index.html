@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaushik — SA Notes</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https: wss: data: blob:; connect-src * wss:;">
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0b0e;
+  --surface: #111318;
+  --surface2: #181c24;
+  --surface3: #1e2330;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.1);
+  --border3: rgba(255,255,255,0.16);
+  --text: #e2e6f0;
+  --text2: #9aa0b0;
+  --text3: #5a6070;
+  --accent: #4f8eff;
+  --accent2: #7c5cf6;
+  --green: #2dd4a0;
+  --yellow: #f5c542;
+  --red: #f05c5c;
+  --orange: #f08c3c;
+  --cyan: #22d3ee;
+  --font: 'IBM Plex Sans', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.6;min-height:100vh;}
+
+/* SHELL */
+.shell{display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:260px;min-width:260px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sidebar-head{padding:22px 18px 16px;border-bottom:1px solid var(--border);}
+.logo{font-family:var(--mono);font-size:9px;letter-spacing:0.18em;color:var(--text3);text-transform:uppercase;margin-bottom:8px;}
+.user-name{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-0.03em;}
+.user-sub{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--mono);}
+
+.sync-bar{display:flex;align-items:center;gap:7px;margin-top:10px;padding:6px 10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border);}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:background 0.3s;}
+.sync-dot.live{background:var(--green);box-shadow:0 0 8px rgba(45,212,160,0.5);}
+.sync-dot.saving{background:var(--yellow);animation:blink 0.8s infinite;}
+.sync-dot.error{background:var(--red);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.sync-label{font-family:var(--mono);font-size:10px;color:var(--text3);flex:1;}
+.sync-label.live{color:var(--green);}
+.sync-ts{font-family:var(--mono);font-size:9px;color:var(--text3);}
+
+.sidebar-search{padding:10px 12px;border-bottom:1px solid var(--border);}
+.sidebar-search input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;color:var(--text);font-family:var(--font);font-size:12px;outline:none;transition:border 0.15s;}
+.sidebar-search input::placeholder{color:var(--text3);}
+.sidebar-search input:focus{border-color:var(--accent);}
+
+.sidebar-filters{padding:8px 12px 6px;display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--border);}
+.chip{font-size:9px;font-family:var(--mono);padding:3px 8px;border-radius:4px;border:1px solid var(--border2);color:var(--text3);background:transparent;cursor:pointer;letter-spacing:0.06em;transition:all 0.15s;text-transform:uppercase;}
+.chip:hover,.chip.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+.account-list{overflow-y:auto;flex:1;padding:6px 0;}
+.account-list::-webkit-scrollbar{width:3px;}
+.account-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+.acc-item{padding:10px 18px;cursor:pointer;border-left:2px solid transparent;transition:all 0.12s;position:relative;}
+.acc-item:hover{background:var(--surface2);}
+.acc-item.active{background:var(--surface2);border-left-color:var(--accent);}
+.acc-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.acc-row2{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap;}
+.acc-city{font-size:10px;color:var(--text3);font-family:var(--mono);}
+.city-dot{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:middle;}
+
+/* STATUS BADGES */
+.badge{display:inline-block;font-size:9px;font-family:var(--mono);font-weight:500;padding:2px 7px;border-radius:3px;letter-spacing:0.06em;text-transform:uppercase;}
+.s-active{background:rgba(79,142,255,0.15);color:#7aaeff;border:1px solid rgba(79,142,255,0.3);}
+.s-poc{background:rgba(245,197,66,0.12);color:#f5d04a;border:1px solid rgba(245,197,66,0.3);}
+.s-proposal{background:rgba(124,92,246,0.15);color:#a07cf8;border:1px solid rgba(124,92,246,0.3);}
+.s-won{background:rgba(45,212,160,0.12);color:#2dd4a0;border:1px solid rgba(45,212,160,0.3);}
+.s-lost{background:rgba(240,92,92,0.12);color:#f07070;border:1px solid rgba(240,92,92,0.3);}
+.s-hold{background:rgba(240,140,60,0.12);color:#f0a060;border:1px solid rgba(240,140,60,0.3);}
+.s-dropped{background:rgba(90,96,112,0.2);color:#7a8090;border:1px solid rgba(90,96,112,0.3);}
+.s-explore{background:rgba(34,211,238,0.1);color:#22d3ee;border:1px solid rgba(34,211,238,0.25);}
+
+/* TEMP */
+.hot{color:#f05c5c;}
+.warm{color:#f5c542;}
+.cold{color:#22d3ee;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);padding:0 24px;gap:0;overflow-x:auto;}
+.tabs::-webkit-scrollbar{height:0;}
+.tab{padding:14px 16px 12px;font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;letter-spacing:0.04em;transition:all 0.15s;white-space:nowrap;font-family:var(--mono);text-transform:uppercase;font-size:10px;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--text);border-bottom-color:var(--accent);}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:0;}
+.content::-webkit-scrollbar{width:4px;}
+.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* ═══════════════════════════════════════════
+   NEW ACCOUNT DETAIL LAYOUT
+═══════════════════════════════════════════ */
+
+/* Top identity strip */
+.acct-identity{padding:24px 28px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.acct-title{font-size:28px;font-weight:600;letter-spacing:-0.035em;color:var(--text);line-height:1.15;}
+.acct-subtitle{font-size:12px;font-family:var(--mono);color:var(--text3);margin-top:5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.acct-subtitle a{color:var(--accent);text-decoration:none;}
+.copy-btn{background:none;border:1px solid var(--border2);color:var(--text3);border-radius:3px;padding:1px 6px;font-size:9px;cursor:pointer;font-family:var(--mono);transition:all 0.15s;}
+.copy-btn:hover,.copy-btn.copied{color:var(--green);border-color:var(--green);}
+
+.head-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex-shrink:0;}
+.es{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:6px 10px;color:var(--text);font-family:var(--font);font-size:11px;outline:none;cursor:pointer;}
+.btn{padding:7px 14px;border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-family:var(--font);transition:all 0.15s;}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn.primary:hover{opacity:0.85;color:#fff;}
+.btn.danger{border-color:var(--red);color:var(--red);}
+.btn.danger:hover{background:rgba(240,92,92,0.1);}
+.save-ind{font-size:10px;font-family:var(--mono);color:var(--green);opacity:0;transition:opacity 0.3s;}
+.save-ind.show{opacity:1;}
+
+/* STATUS ROW */
+.status-row{padding:14px 28px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);}
+
+/* NEXT ACTION BANNER */
+.na-banner{margin:0 28px;margin-top:16px;background:rgba(79,142,255,0.06);border:1px solid rgba(79,142,255,0.2);border-radius:8px;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;}
+.na-arrow{font-family:var(--mono);font-size:16px;color:var(--accent);flex-shrink:0;margin-top:1px;}
+.na-label{font-family:var(--mono);font-size:9px;letter-spacing:0.1em;color:var(--accent);text-transform:uppercase;margin-bottom:3px;}
+.na-text{font-size:13px;color:var(--text);font-weight:500;}
+.na-due{font-size:11px;font-family:var(--mono);color:var(--text3);margin-top:3px;}
+
+/* WIN/LOSS CARD */
+.wl-card{margin:0 28px;margin-top:14px;border-radius:8px;padding:12px 16px;}
+.wl-card.won{background:rgba(45,212,160,0.06);border:1px solid rgba(45,212,160,0.2);}
+.wl-card.lost{background:rgba(240,92,92,0.06);border:1px solid rgba(240,92,92,0.2);}
+
+/* TWO-COLUMN DETAIL BODY */
+.detail-body{display:grid;grid-template-columns:1fr 320px;gap:0;flex:1;overflow:hidden;}
+.detail-left{padding:20px 28px;overflow-y:auto;border-right:1px solid var(--border);}
+.detail-right{padding:20px 20px;overflow-y:auto;background:var(--surface);display:flex;flex-direction:column;gap:18px;}
+.detail-left::-webkit-scrollbar,.detail-right::-webkit-scrollbar{width:3px;}
+.detail-left::-webkit-scrollbar-thumb,.detail-right::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* FIELD GROUPS */
+.field-group{margin-bottom:20px;}
+.fg-label{font-family:var(--mono);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+.edit-field{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px 12px;color:var(--text);font-family:var(--font);font-size:13px;line-height:1.6;resize:vertical;outline:none;transition:border 0.15s;min-height:80px;}
+.edit-field:focus{border-color:var(--accent);}
+.edit-field::placeholder{color:var(--text3);}
+.edit-inline{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-family:var(--font);font-size:12px;outline:none;width:100%;transition:border 0.15s;}
+.edit-inline:focus{border-color:var(--accent);}
+.edit-inline::placeholder{color:var(--text3);}
+.edit-select{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-family:var(--font);font-size:12px;outline:none;cursor:pointer;width:100%;}
+input[type="date"]{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-family:var(--font);font-size:12px;outline:none;color-scheme:dark;}
+input[type="date"]:focus{border-color:var(--accent);}
+
+/* META PILLS (right panel) */
+.meta-item{display:flex;flex-direction:column;gap:4px;}
+.meta-label{font-family:var(--mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);}
+.meta-val{font-size:13px;font-weight:500;color:var(--text);}
+
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.meta-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;}
+
+.competitor-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-family:var(--mono);padding:4px 10px;background:rgba(245,197,66,0.08);border:1px solid rgba(245,197,66,0.25);border-radius:4px;color:#f0c840;margin-bottom:6px;}
+
+/* DUE HIGHLIGHTS */
+.overdue{color:var(--red)!important;}
+.due-soon{color:var(--yellow)!important;}
+
+/* NEXT ACTION ROW */
+.na-row{display:flex;gap:8px;align-items:flex-start;}
+
+/* RIGHT PANEL SECTION */
+.rp-section{display:flex;flex-direction:column;gap:8px;}
+.rp-head{font-family:var(--mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding-bottom:6px;border-bottom:1px solid var(--border);}
+
+/* FOLLOW-UP CARD */
+.fu-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;}
+.fu-date-big{font-size:22px;font-weight:600;letter-spacing:-0.03em;color:var(--text);line-height:1;}
+.fu-days{font-size:11px;font-family:var(--mono);margin-top:4px;}
+
+/* SOL TAG */
+.sol-tag{display:inline-block;font-size:9px;font-family:var(--mono);padding:3px 8px;border-radius:3px;background:rgba(124,92,246,0.15);color:#a07cf8;border:1px solid rgba(124,92,246,0.3);}
+
+/* STAKEHOLDERS */
+.stk-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;}
+.stk-avatar{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0;}
+.stk-info{flex:1;min-width:0;}
+.stk-name{font-size:13px;font-weight:500;color:var(--text);}
+.stk-role{font-size:11px;color:var(--text3);font-family:var(--mono);}
+.stk-email{font-size:11px;color:var(--accent);font-family:var(--mono);}
+.inf-hi{background:rgba(240,92,92,0.12);color:#f07070;border:1px solid rgba(240,92,92,0.3);font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:3px;}
+.inf-med{background:rgba(245,197,66,0.12);color:#f0c840;border:1px solid rgba(245,197,66,0.3);font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:3px;}
+.inf-low{background:rgba(90,96,112,0.15);color:#7a8090;border:1px solid rgba(90,96,112,0.3);font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:3px;}
+
+/* NOTE LOG */
+.note-entry{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px;}
+.note-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.note-date{font-size:10px;font-family:var(--mono);color:var(--text3);}
+.note-type{font-size:9px;font-family:var(--mono);padding:2px 7px;border-radius:3px;background:var(--surface3);color:var(--text3);border:1px solid var(--border);}
+.note-text{font-size:13px;color:var(--text);line-height:1.6;}
+.note-actions-txt{font-size:11px;color:var(--accent);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-family:var(--mono);}
+
+/* PROPOSALS */
+.prop-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.prop-icon{width:32px;height:32px;border-radius:6px;background:rgba(79,142,255,0.12);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.prop-info{flex:1;min-width:0;}
+.prop-name{font-size:13px;font-weight:500;color:var(--text);}
+.prop-meta{font-size:11px;color:var(--text3);font-family:var(--mono);}
+.prop-link{font-size:11px;color:var(--accent);font-family:var(--mono);word-break:break-all;}
+
+/* DASHBOARD */
+.dash-wrap{padding:24px 28px;}
+.dash-stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:22px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;}
+.stat-label{font-size:9px;font-family:var(--mono);color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;}
+.stat-val{font-size:26px;font-weight:600;letter-spacing:-0.04em;line-height:1;}
+.ds-section{margin-bottom:22px;}
+.ds-head{font-family:var(--mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:12px;}
+
+.funnel-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;cursor:pointer;}
+.funnel-lbl{font-size:10px;font-family:var(--mono);color:var(--text3);width:140px;flex-shrink:0;text-align:right;}
+.funnel-track{flex:1;height:26px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.funnel-fill{height:100%;border-radius:4px;transition:width 0.6s cubic-bezier(0.34,1.2,0.64,1);display:flex;align-items:center;padding-left:10px;}
+.funnel-count{font-size:11px;font-family:var(--mono);font-weight:500;}
+.funnel-row:hover .funnel-track{outline:1px solid var(--border2);}
+
+.ds-table{width:100%;border-collapse:collapse;}
+.ds-table th{text-align:left;font-size:9px;font-family:var(--mono);letter-spacing:0.08em;color:var(--text3);padding:6px 10px;border-bottom:1px solid var(--border);text-transform:uppercase;}
+.ds-table td{padding:8px 10px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.ds-table tr:hover td{background:var(--surface2);cursor:pointer;}
+.ds-table tr:last-child td{border-bottom:none;}
+.ds-split{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+
+/* FORMS */
+.add-form{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px;}
+.form-row{display:flex;gap:8px;margin-bottom:8px;}
+.form-lbl{font-size:9px;font-family:var(--mono);color:var(--text3);margin-bottom:4px;letter-spacing:0.08em;text-transform:uppercase;}
+.del-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:2px 4px;border-radius:3px;transition:color 0.15s;flex-shrink:0;}
+.del-btn:hover{color:var(--red);}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:50px 20px;color:var(--text3);font-size:13px;}
+
+/* PRIO */
+.prio-high{color:var(--red);}
+.prio-med{color:var(--yellow);}
+.prio-low{color:var(--green);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.2s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:24px;width:580px;max-width:90vw;max-height:85vh;overflow-y:auto;}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:20px;}
+
+/* LOADING */
+.loading-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:14px;}
+.spin{width:28px;height:28px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-txt{font-size:11px;font-family:var(--mono);color:var(--text3);}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:9px 15px;font-size:11px;font-family:var(--mono);color:var(--text);z-index:10000;opacity:0;transform:translateY(6px);transition:all 0.2s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.success{border-color:var(--green);color:var(--green);}
+.toast.error{border-color:var(--red);color:var(--red);}
+
+/* REALTIME PULSE */
+@keyframes rtPulse{0%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:0}100%{transform:scale(1);opacity:0}}
+.rt-pulse{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--green);animation:rtPulse 1.5s ease-out infinite;pointer-events:none;}
+
+/* SIDEBAR BOTTOM */
+.sidebar-bottom{padding:12px;border-top:1px solid var(--border);}
+
+@media print{
+  .sidebar,.tabs,.head-controls,.add-form,.del-btn,.copy-btn,.na-row{display:none!important;}
+  .shell,.detail-body{display:block;}
+  .main{overflow:visible;}
+  .content{overflow:visible;}
+  body{background:#fff;color:#111;}
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spin"></div>
+  <div class="loading-txt" id="loadingTxt">Connecting to Supabase…</div>
+  <div id="loadingTimeout" style="display:none;margin-top:14px;text-align:center">
+    <div style="font-size:10px;color:#5a6070;font-family:monospace;margin-bottom:10px">Tables may not exist yet — run the SQL schema first.</div>
+    <button onclick="location.reload()" style="background:#4f8eff;color:#fff;border:none;padding:7px 16px;border-radius:6px;cursor:pointer;font-size:11px;font-family:monospace">↺ Retry</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- NEW ACCOUNT MODAL -->
+<div class="modal-overlay" id="newAcctModal">
+  <div class="modal">
+    <div class="modal-title">Add New Account</div>
+    <div class="form-row">
+      <div style="flex:2"><div class="form-lbl">Company Name *</div><input class="edit-inline" id="na_name" placeholder="e.g. Infosys"></div>
+      <div style="flex:1"><div class="form-lbl">City</div>
+        <select class="edit-select" id="na_city"><option>Bangalore</option><option>Hyderabad</option><option>Delhi</option><option>Mumbai</option><option>Chennai</option><option>Pune</option><option>Bangladesh</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div style="flex:2"><div class="form-lbl">Primary Contact Email</div><input class="edit-inline" id="na_contact" placeholder="name@company.com"></div>
+      <div style="flex:1"><div class="form-lbl">Designation</div><input class="edit-inline" id="na_desig" placeholder="CISO, IT Mgr…"></div>
+    </div>
+    <div class="form-row">
+      <div style="flex:2"><div class="form-lbl">Solution</div><input class="edit-inline" id="na_sol" placeholder="SIEM, CSPM, VAPT…"></div>
+      <div style="flex:1"><div class="form-lbl">OEM</div><input class="edit-inline" id="na_oem" placeholder="Splunk, CrowdStrike…"></div>
+    </div>
+    <div class="form-row">
+      <div style="flex:1"><div class="form-lbl">Status</div>
+        <select class="edit-select" id="na_status"><option>Exploratory</option><option>In-Progress</option><option>PoC Ongoing</option><option>Proposal Shared</option><option>On Hold</option><option>Closed Won</option><option>Closed Lost</option><option>Dropped</option></select>
+      </div>
+      <div style="flex:1"><div class="form-lbl">Priority</div>
+        <select class="edit-select" id="na_prio"><option>High</option><option selected>Med</option><option>Low</option></select>
+      </div>
+      <div style="flex:1"><div class="form-lbl">Temperature</div>
+        <select class="edit-select" id="na_temp"><option>hot</option><option selected>warm</option><option>cold</option></select>
+      </div>
+    </div>
+    <div style="margin-bottom:10px"><div class="form-lbl">Competitor / Incumbent</div><input class="edit-inline" id="na_comp" placeholder="e.g. Akamai, CloudSEK…"></div>
+    <div style="margin-bottom:10px"><div class="form-lbl">Solution Tag</div>
+      <select class="edit-select" id="na_tag">
+        <option value="">-- Select --</option>
+        <option>SIEM</option><option>CSPM</option><option>VAPT</option><option>EDR/XDR</option><option>Managed SOC</option><option>DLP</option><option>SAST/SCA</option><option>Email Security</option><option>Phishing Simulation</option><option>DSPM</option><option>API Security</option><option>Exploratory</option><option>Other</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="createAccount()">+ Create Account</button>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-head">
+      <div class="logo">SA Notes / FY25–26</div>
+      <div class="user-name">Kaushik</div>
+      <div class="user-sub">Security Solutions · SHI</div>
+      <div class="sync-bar">
+        <div style="position:relative;width:7px;height:7px;flex-shrink:0;">
+          <div class="sync-dot" id="syncDot"></div>
+          <div class="rt-pulse" id="rtPulse" style="display:none;top:0;left:0;"></div>
+        </div>
+        <span class="sync-label" id="syncLabel">Connecting…</span>
+        <span class="sync-ts" id="syncTs"></span>
+      </div>
+    </div>
+    <div class="sidebar-search">
+      <input type="text" id="searchInput" placeholder="Search accounts…" oninput="filterAccounts()">
+    </div>
+    <div class="sidebar-filters">
+      <button class="chip active" onclick="setFilter('all',this)">All</button>
+      <button class="chip" onclick="setFilter('In-Progress',this)">Active</button>
+      <button class="chip" onclick="setFilter('PoC Ongoing',this)">PoC</button>
+      <button class="chip" onclick="setFilter('Proposal Shared',this)">Proposal</button>
+      <button class="chip" onclick="setFilter('Closed Won',this)">Won</button>
+      <button class="chip" onclick="setFilter('Dropped',this)">Dropped</button>
+    </div>
+    <div class="account-list" id="accountList"></div>
+    <div class="sidebar-bottom">
+      <button class="btn primary" style="width:100%;font-size:11px;font-family:var(--mono);letter-spacing:0.04em" onclick="openModal()">+ New Account</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('detail',this)">Account</div>
+      <div class="tab" onclick="switchTab('stakeholders',this)">Stakeholders</div>
+      <div class="tab" onclick="switchTab('proposals',this)">Proposals</div>
+      <div class="tab" onclick="switchTab('notes',this)">Interaction Log</div>
+      <div class="tab" onclick="switchTab('dashboard',this)">Dashboard</div>
+    </div>
+    <div class="content" id="mainContent">
+      <div class="empty-state"><div style="font-size:28px;margin-bottom:10px">◈</div><div>Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const SUPABASE_URL = 'https://veovscvlsegoiuphvgwu.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZlb3ZzY3Zsc2Vnb2l1cGh2Z3d1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ0NTM2OTEsImV4cCI6MjA5MDAyOTY5MX0.xWg1HjwUs_FC285cYpA8VcCeqSqFKLn1j_2llnm9Zrk';
+const REST = SUPABASE_URL + '/rest/v1';
+const H_R = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Accept': 'application/json', 'Prefer': 'return=representation' };
+const H_W = { ...H_R, 'Content-Type': 'application/json' };
+const FO = { mode:'cors', credentials:'omit' };
+
+const sb = {
+  async select(t,o='id'){ const r=await fetch(`${REST}/${t}?order=${o}`,{...FO,headers:H_R}); if(!r.ok){const e=await r.text();throw new Error(`SELECT ${t}: ${e}`);} return r.json(); },
+  async insert(t,d){ const b=Array.isArray(d)?d:[d]; const r=await fetch(`${REST}/${t}`,{...FO,method:'POST',headers:H_W,body:JSON.stringify(b)}); if(!r.ok){const e=await r.text();throw new Error(`INSERT ${t}: ${e}`);} return r.json(); },
+  async update(t,id,f){ const r=await fetch(`${REST}/${t}?id=eq.${id}`,{...FO,method:'PATCH',headers:H_W,body:JSON.stringify(f)}); if(!r.ok){const e=await r.text();throw new Error(`UPDATE ${t}: ${e}`);} return r.json(); },
+  async delete(t,id){ const r=await fetch(`${REST}/${t}?id=eq.${id}`,{...FO,method:'DELETE',headers:H_R}); if(!r.ok){const e=await r.text();throw new Error(`DELETE ${t}: ${e}`);} return true; }
+};
+
+const CITIES = {Bangalore:'#4f8eff',Hyderabad:'#2dd4a0',Delhi:'#f5c542',Mumbai:'#f05c5c',Bangladesh:'#a07cf8',Chennai:'#22d3ee',Pune:'#f08c3c'};
+let accounts=[], stakeholders=[], proposals=[], interactionNotes=[];
+let state = { selected:null, activeTab:'detail', filter:'all', search:'' };
+let realtimeWS = null;
+let lastSyncTime = null;
+
+// ── SEED DATA ────────────────────────────────────────────────────────────────
+const SEED_ACCOUNTS = [
+  {name:"Credit Saisson",city:"Bangalore",contact:"aamir.hakim@creditsaisson.com",designation:"",solution:"Endpoint Security / CTEMS",oem:"CloudSek",status:"Exploratory",priority:"Med",value:"",notes:"PoC done by CloudSek team but customer didn't go further. Account under watch.",observations:"",competitor:"CloudSek",solution_tag:"EDR/XDR",temperature:"cold"},
+  {name:"Allen Career",city:"Bangalore",contact:"ankur.nagar@allen.in",designation:"",solution:"SIEM",oem:"Splunk",status:"Dropped",priority:"Low",value:"",notes:"Customer was just exploring Splunk use cases — not interested.",observations:"",competitor:"",solution_tag:"SIEM",temperature:"cold"},
+  {name:"Atlan",city:"Bangalore",contact:"chander.pal@atlan.com",designation:"",solution:"SSO Integration / Autonomous SOC",oem:"SNCF / Autonomous SOC",status:"In-Progress",priority:"Med",value:"",notes:"Post SSO integration discussions proceeding toward Autonomous SOC. Customer to circle back ~September.",observations:"",competitor:"",solution_tag:"Managed SOC",temperature:"warm"},
+  {name:"QuikSilver",city:"Bangalore",contact:"mohan.raju@pinelabs.com",designation:"",solution:"CSPM",oem:"Palo Alto",status:"PoC Ongoing",priority:"High",value:"",notes:"CSPM PoC ongoing with OEM. CISO presentation on findings pending from internal team.",observations:"",competitor:"Wiz",solution_tag:"CSPM",temperature:"hot"},
+  {name:"Kalpataru",city:"Bangalore",contact:"Mukesh.Kurapati@kalpataru.com",designation:"",solution:"SIEM + Managed SOC",oem:"Splunk",status:"Proposal Shared",priority:"Med",value:"",notes:"Tech proposal shared. Awaiting next steps from customer.",observations:"",competitor:"",solution_tag:"SIEM",temperature:"warm"},
+  {name:"Web Synergies",city:"Hyderabad",contact:"pradeep.v@websynergies.com",designation:"VAPT Lead",solution:"VAPT",oem:"VAPT Service",status:"Dropped",priority:"Low",value:"",notes:"VAPT offered. Customer not interested.",observations:"",competitor:"",solution_tag:"VAPT",temperature:"cold"},
+  {name:"TMI Group",city:"Hyderabad",contact:"sanjeev@tminetwork.com",designation:"",solution:"Managed SOC",oem:"Manage Engine",status:"Proposal Shared",priority:"Med",value:"",notes:"Tech proposal shared. Awaiting next steps.",observations:"",competitor:"",solution_tag:"Managed SOC",temperature:"warm"},
+  {name:"Access Healthcare",city:"Hyderabad",contact:"ramkumar.r1@accesshealthcare.com",designation:"",solution:"DSPM & CNAPP",oem:"Forcepoint & Crowdstrike",status:"Proposal Shared",priority:"High",value:"",notes:"Tech proposal and SoW shared. Customer came directly for DSPM & CNAPP.",observations:"",competitor:"",solution_tag:"DSPM",temperature:"hot"},
+  {name:"Leadsquared",city:"Bangalore",contact:"Aniket@leadsquared.com",designation:"",solution:"Managed SOC",oem:"Crowdstrike",status:"Proposal Shared",priority:"Med",value:"",notes:"Customer already has SIEM. Looking for SOC monitoring. Proposal + SoW shared.",observations:"",competitor:"",solution_tag:"Managed SOC",temperature:"warm"},
+  {name:"TASL",city:"Hyderabad",contact:"ahsank@tataadvancedsystems.com",designation:"",solution:"Data Classification",oem:"NA",status:"Exploratory",priority:"Med",value:"",notes:"AutoCAD systems with unclassified data. Exploring data classification OEMs. Interesting lead.",observations:"",competitor:"",solution_tag:"DLP",temperature:"warm"},
+  {name:"Marvell Technologies",city:"Bangalore",contact:"rsingh2@marvell.com",designation:"",solution:"API Security / Microsegmentation",oem:"NA",status:"Dropped",priority:"Low",value:"",notes:"Akamai doesn't offer API security. Couldn't proceed on both fronts.",observations:"",competitor:"Akamai",solution_tag:"API Security",temperature:"cold"},
+  {name:"TOast",city:"Bangalore",contact:"kiran.pai@toasttab.com",designation:"",solution:"SAST",oem:"Rapid7",status:"On Hold",priority:"Med",value:"",notes:"PO has to come from US. Demo rescheduled 3 times. Customer interested — just stuck on licensing flow.",observations:"",competitor:"",solution_tag:"SAST/SCA",temperature:"warm"},
+  {name:"Tally Solutions",city:"Bangalore",contact:"bharath.kodangala@tallysolutions.com",designation:"",solution:"SOC Monitoring",oem:"Crowdstrike + Wazuh",status:"Closed Lost",priority:"Med",value:"",notes:"Had Crowdstrike + Wazuh. Ended up closing CloudSEK as their current requirement.",observations:"Positioning against CloudSEK needs a stronger differentiation story.",competitor:"CloudSEK",solution_tag:"Managed SOC",temperature:"cold",win_loss_reason:"Customer went with CloudSEK on cost. We were too focused on features rather than addressing their specific compliance requirements."},
+  {name:"iServeU",city:"Hyderabad",contact:"ullash.mishra@iserveu.in",designation:"",solution:"SIEM",oem:"Splunk",status:"In-Progress",priority:"Med",value:"",notes:"Splunk implementation in progress. Not yet complete. Need to follow up for status.",observations:"",competitor:"",solution_tag:"SIEM",temperature:"warm"},
+  {name:"AkshayaPatra",city:"Bangalore",contact:"aman.chhikara@akshayapatra.org",designation:"",solution:"SOC Monitoring",oem:"NA",status:"In-Progress",priority:"High",value:"",notes:"Initially multiple security solutions — narrowed to SOC monitoring. Account dropped briefly but now back in discussion.",observations:"",competitor:"",solution_tag:"Managed SOC",temperature:"warm"},
+  {name:"EC-Council",city:"Bangalore",contact:"rakesh.vadigoppula@eccouncil.org",designation:"",solution:"Azure App Security",oem:"NA",status:"PoC Ongoing",priority:"Med",value:"",notes:"PoC completed on Azure-based app security use cases. Additional requirements around PO closure and extra scope.",observations:"",competitor:"",solution_tag:"Other",temperature:"warm"},
+  {name:"Hindware",city:"Hyderabad",contact:"parveen.kumar@sigorx.com",designation:"",solution:"DLP",oem:"NA",status:"In-Progress",priority:"Med",value:"",notes:"DLP solution to be pitched. Still discovering OEM options.",observations:"",competitor:"",solution_tag:"DLP",temperature:"warm"},
+  {name:"Ajinomoto",city:"Hyderabad",contact:"gopi.v@aoc.ajinomoto.com",designation:"",solution:"SIEM (Splunk)",oem:"Splunk",status:"In-Progress",priority:"High",value:"",notes:"Splunk sizing done for multiple point solutions. Major scope here — should be a priority account.",observations:"",competitor:"",solution_tag:"SIEM",temperature:"hot"},
+  {name:"Samsung",city:"Delhi",contact:"srishti.j@samsung.com",designation:"",solution:"SIEM",oem:"Splunk",status:"On Hold",priority:"Med",value:"",notes:"Splunk Enterprise. Account on hold — mostly targeting closure next quarter.",observations:"",competitor:"",solution_tag:"SIEM",temperature:"warm"},
+  {name:"TTK Prestige",city:"Bangalore",contact:"thuyavanavan.b@ttkprestige.com",designation:"",solution:"Phishing Simulation",oem:"Inviktaa",status:"Closed Won",priority:"Low",value:"60000",notes:"PO closed. ₹60,000. Phishing simulation with Inviktaa.",observations:"",competitor:"",solution_tag:"Phishing Simulation",temperature:"cold",win_loss_reason:"Strong demo + competitive pricing. Customer appreciated quick turnaround on proposal."},
+  {name:"SEBL",city:"Bangladesh",contact:"sumaiya.khanom@thedirk-ind.com",designation:"",solution:"SIEM",oem:"Splunk",status:"In-Progress",priority:"High",value:"24",notes:"Splunk ES sized. At final stages — reviewing implementation services and whether efforts can be reduced. 24L deal.",observations:"",competitor:"",solution_tag:"SIEM",temperature:"hot"},
+  {name:"Encube",city:"Mumbai",contact:"ram.pandikanraj@encubeethicals.com",designation:"",solution:"Managed SOC",oem:"Managed SOC",status:"In-Progress",priority:"Med",value:"",notes:"Awaiting RFP from customer. SOC services to be deployed post RFP.",observations:"",competitor:"",solution_tag:"Managed SOC",temperature:"warm"},
+  {name:"ZET",city:"Bangalore",contact:"vivek.sugee@zetapp.in",designation:"",solution:"CSPM",oem:"Palo Alto",status:"In-Progress",priority:"Med",value:"",notes:"Proposal + commercials shared. Customer exploring CSPM.",observations:"",competitor:"",solution_tag:"CSPM",temperature:"warm"},
+  {name:"IIM-B",city:"Bangalore",contact:"jayaram.nair@iimb.ac.in",designation:"",solution:"MSOC + Multiple vendors",oem:"Multiple",status:"In-Progress",priority:"High",value:"",notes:"Scope keeps expanding with every query submission. Need to lock scope before further proposals. High visibility account.",observations:"",competitor:"",solution_tag:"Managed SOC",temperature:"hot"},
+  {name:"Bellatrix",city:"Bangalore",contact:"vivek@bellatrix.aero",designation:"",solution:"SAST + SCA",oem:"CheckMarx",status:"In-Progress",priority:"Med",value:"",notes:"PoC ongoing for CheckMarx from OEM. Customer exploring SAST+SCA stack.",observations:"",competitor:"Veracode",solution_tag:"SAST/SCA",temperature:"warm"},
+  {name:"Team Computers",city:"Delhi",contact:"op.bali@teamcomputers.com",designation:"",solution:"Splunk Implementation",oem:"Splunk",status:"In-Progress",priority:"High",value:"",notes:"BoQ in final stages. Includes 100 hrs support/year. Team Computers to shadow SHI during impl. Close ASAP.",observations:"",competitor:"",solution_tag:"SIEM",temperature:"hot"},
+  {name:"Envision Energy",city:"Bangalore",contact:"chitrank.shrivastav@envisionenergy.com",designation:"",solution:"SIEM + EDR/XDR + Managed SOC",oem:"Palo Alto / Multiple",status:"In-Progress",priority:"High",value:"",notes:"2000 EPS / 300 devices. Wants competitive SIEM comparison from 2-3 OEMs. Full stack: SIEM + EDR/XDR + Managed SOC.",observations:"Single pane of visibility (same OEM for SIEM+EDR/XDR) vs multi-OEM approach needs to be clearly compared in the proposal.",competitor:"",solution_tag:"SIEM",temperature:"hot"},
+  {name:"Ascent HR Technologies",city:"Bangalore",contact:"girish@ascent-hr.com",designation:"",solution:"SIEM",oem:"NA",status:"In-Progress",priority:"Med",value:"",notes:"SIEM sizing in progress. Info gathering sheet sent but account has gone cold.",observations:"",competitor:"",solution_tag:"SIEM",temperature:"cold"},
+  {name:"Sanas AI",city:"Bangalore",contact:"gaurav@sanas.ai",designation:"",solution:"VAPT",oem:"VAPT",status:"In-Progress",priority:"Med",value:"",notes:"VAPT report shared post engagement. Customer went quiet — need to follow up.",observations:"",competitor:"",solution_tag:"VAPT",temperature:"cold"}
+];
+
+// ── UTILITIES ────────────────────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+type;
+  setTimeout(()=>t.className='toast',2500);
+}
+
+function setSyncStatus(status, ts) {
+  const dot=document.getElementById('syncDot');
+  const lbl=document.getElementById('syncLabel');
+  const pulse=document.getElementById('rtPulse');
+  const tsEl=document.getElementById('syncTs');
+  if(status==='live'){
+    dot.className='sync-dot live'; lbl.textContent='Realtime'; lbl.className='sync-label live';
+    pulse.style.display='block';
+    if(ts){ tsEl.textContent=ts; lastSyncTime=ts; }
+  } else if(status==='saving'){
+    dot.className='sync-dot saving'; lbl.textContent='Saving…'; lbl.className='sync-label';
+  } else if(status==='error'){
+    dot.className='sync-dot error'; lbl.textContent='Error'; lbl.className='sync-label';
+    pulse.style.display='none';
+  } else {
+    dot.className='sync-dot'; lbl.textContent='Offline'; lbl.className='sync-label';
+    pulse.style.display='none';
+  }
+}
+
+function now() {
+  return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+function statusBadgeClass(s) {
+  const m={'In-Progress':'s-active','PoC Ongoing':'s-poc','Proposal Shared':'s-proposal','Closed Won':'s-won','Closed Lost':'s-lost','On Hold':'s-hold','Dropped':'s-dropped','Exploratory':'s-explore'};
+  return m[s]||'s-dropped';
+}
+function prioIcon(p) {
+  if(p==='High') return '<span class="prio-high">▲</span>';
+  if(p==='Med') return '<span class="prio-med">◆</span>';
+  return '<span class="prio-low">▼</span>';
+}
+function tempIcon(t) {
+  if(t==='hot') return '<span class="hot" style="font-size:12px">🔥</span>';
+  if(t==='cold') return '<span class="cold" style="font-size:12px">🧊</span>';
+  return '<span class="warm" style="font-size:12px">☀️</span>';
+}
+function cityColor(c) { return CITIES[c]||'#5a6070'; }
+function initials(n) { return n.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase(); }
+
+// ── SUPABASE REALTIME via WebSocket ──────────────────────────────────────────
+function connectRealtime() {
+  // Supabase Realtime endpoint
+  const wsUrl = SUPABASE_URL.replace('https://','wss://') + '/realtime/v1/websocket?apikey=' + SUPABASE_KEY + '&vsn=1.0.0';
+  try {
+    realtimeWS = new WebSocket(wsUrl);
+    realtimeWS.onopen = () => {
+      // Subscribe to accounts table changes
+      realtimeWS.send(JSON.stringify({
+        topic: 'realtime:public:accounts',
+        event: 'phx_join',
+        payload: {},
+        ref: '1'
+      }));
+      setSyncStatus('live', now());
+    };
+    realtimeWS.onmessage = async (evt) => {
+      try {
+        const msg = JSON.parse(evt.data);
+        if(msg.event === 'INSERT' || msg.event === 'UPDATE' || msg.event === 'DELETE') {
+          // Refresh accounts from DB
+          const fresh = await sb.select('accounts');
+          const oldTs = accounts.map(a=>a.updated_at).join(',');
+          const newTs = fresh.map(a=>a.updated_at).join(',');
+          if(oldTs !== newTs) {
+            accounts = fresh;
+            renderSidebar();
+            if(state.activeTab==='detail') renderMain();
+            setSyncStatus('live', now());
+            showToast('↻ Account updated', 'success');
+          }
+        } else if(msg.event === 'phx_reply' && msg.payload && msg.payload.status === 'ok') {
+          setSyncStatus('live', now());
+        }
+      } catch(e) { /* ignore parse errors */ }
+    };
+    realtimeWS.onerror = () => {
+      setSyncStatus('error');
+      // Fallback to polling
+      startPolling();
+    };
+    realtimeWS.onclose = (e) => {
+      if(e.code !== 1000) {
+        setSyncStatus('error');
+        // Reconnect after 5s
+        setTimeout(connectRealtime, 5000);
+      }
+    };
+  } catch(e) {
+    setSyncStatus('error');
+    startPolling();
+  }
+}
+
+let _pollTimer = null;
+function startPolling() {
+  if(_pollTimer) return;
+  setSyncStatus('live', 'polling');
+  _pollTimer = setInterval(async () => {
+    try {
+      const fresh = await sb.select('accounts');
+      const oldTs = accounts.map(a=>a.updated_at).join(',');
+      const newTs = fresh.map(a=>a.updated_at).join(',');
+      if(oldTs !== newTs) {
+        accounts = fresh;
+        renderSidebar();
+        if(state.activeTab==='detail') renderMain();
+        document.getElementById('syncTs').textContent = now();
+      }
+    } catch(e) { /* silent */ }
+  }, 15000);
+}
+
+// ── DB OPS ───────────────────────────────────────────────────────────────────
+async function loadAll() {
+  const [a,s,p,n] = await Promise.all([
+    sb.select('accounts'), sb.select('stakeholders'),
+    sb.select('proposals'), sb.select('interaction_notes')
+  ]);
+  accounts=a||[]; stakeholders=s||[]; proposals=p||[]; interactionNotes=n||[];
+}
+
+async function seedIfEmpty() {
+  if(accounts.length===0) {
+    const COLS=['name','city','contact','designation','solution','oem','status','priority','value','notes','observations','competitor','solution_tag','temperature','win_loss_reason','next_action','next_action_by','followup','last_activity'];
+    const clean = SEED_ACCOUNTS.map(a => {
+      const c={};
+      COLS.forEach(k=>{ c[k]=a[k]!==undefined?a[k]:null; });
+      return c;
+    });
+    try {
+      await sb.insert('accounts',clean);
+      await loadAll();
+      showToast('✓ 29 accounts seeded','success');
+    } catch(e) {
+      showToast('Seed failed: '+e.message,'error');
+    }
+  }
+}
+
+async function updateAccount(id, fields) {
+  setSyncStatus('saving');
+  try {
+    await sb.update('accounts', id, {...fields, updated_at: new Date().toISOString()});
+    const idx=accounts.findIndex(a=>a.id===id);
+    if(idx>-1) Object.assign(accounts[idx],fields);
+    showSaveInd();
+    renderSidebar();
+    setSyncStatus('live', now());
+    return true;
+  } catch(e) {
+    setSyncStatus('live', now());
+    showToast('Save failed: '+e.message,'error');
+    return false;
+  }
+}
+
+// ── UI HELPERS ───────────────────────────────────────────────────────────────
+function showSaveInd() {
+  const el=document.getElementById('saveInd');
+  if(el){ el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800); }
+}
+
+function copyEmail(email, btn) {
+  navigator.clipboard.writeText(email).then(()=>{
+    btn.textContent='✓ copied'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='copy'; btn.classList.remove('copied'); },2000);
+  });
+}
+
+// ── SIDEBAR ──────────────────────────────────────────────────────────────────
+function renderSidebar() {
+  const list=document.getElementById('accountList');
+  const q=state.search.toLowerCase();
+  const filtered=accounts.filter(a=>{
+    const ms=!q||a.name.toLowerCase().includes(q)||(a.contact||'').toLowerCase().includes(q)||(a.solution||'').toLowerCase().includes(q)||(a.solution_tag||'').toLowerCase().includes(q);
+    const mf=state.filter==='all'||a.status===state.filter;
+    return ms&&mf;
+  });
+  list.innerHTML=filtered.map(a=>`
+    <div class="acc-item ${state.selected===a.id?'active':''}" onclick="selectAccount(${a.id})">
+      <div style="display:flex;align-items:center;gap:5px">
+        <span class="acc-name" style="flex:1">${a.name}</span>
+        ${tempIcon(a.temperature||'warm')}
+      </div>
+      <div class="acc-row2">
+        <span class="city-dot" style="background:${cityColor(a.city)}"></span>
+        <span class="acc-city">${a.city}</span>
+        <span class="badge ${statusBadgeClass(a.status)}">${a.status}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterAccounts(){ state.search=document.getElementById('searchInput').value; renderSidebar(); }
+function setFilter(f,btn){ state.filter=f; document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); btn.classList.add('active'); renderSidebar(); }
+function selectAccount(id){ state.selected=id; state.activeTab='detail'; document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===0)); renderSidebar(); renderMain(); }
+function switchTab(tab,el){ state.activeTab=tab; document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderMain(); }
+function getAccount(){ return accounts.find(a=>a.id===state.selected); }
+
+// ── MAIN ROUTER ──────────────────────────────────────────────────────────────
+function renderMain() {
+  const mc=document.getElementById('mainContent');
+  if(state.activeTab==='dashboard'){ renderDashboard(mc); return; }
+  if(!state.selected){ mc.innerHTML=`<div class="empty-state"><div style="font-size:28px;margin-bottom:10px">◈</div><div>Select an account to get started</div></div>`; return; }
+  const a=getAccount(); if(!a) return;
+  if(state.activeTab==='detail') renderDetail(a,mc);
+  else if(state.activeTab==='stakeholders') renderStakeholders(a,mc);
+  else if(state.activeTab==='proposals') renderProposals(a,mc);
+  else if(state.activeTab==='notes') renderNotes(a,mc);
+}
+
+// ══════════════════════════════════════════════════════════
+// REDESIGNED ACCOUNT DETAIL
+// ══════════════════════════════════════════════════════════
+function renderDetail(a, mc) {
+  const today=new Date();
+  const fDate=a.followup?new Date(a.followup):null;
+  const daysToFU=fDate?Math.ceil((fDate-today)/86400000):null;
+  let fuClass=''; let fuLabel='';
+  if(daysToFU!==null){
+    if(daysToFU<=0){fuClass='overdue';fuLabel='⚠ Overdue';}
+    else if(daysToFU<=3){fuClass='due-soon';fuLabel=daysToFU===1?'Tomorrow':daysToFU+'d away';}
+    else{ fuLabel=daysToFU+'d away'; }
+  }
+  const isClosed=a.status==='Closed Won'||a.status==='Closed Lost';
+
+  mc.innerHTML=`
+    <!-- TOP IDENTITY -->
+    <div class="acct-identity">
+      <div>
+        <div class="acct-title">${a.name}</div>
+        <div class="acct-subtitle">
+          <span class="city-dot" style="background:${cityColor(a.city)}"></span>
+          <span>${a.city}</span>
+          ${a.contact?`<span>·</span><a href="mailto:${a.contact}">${a.contact}</a><button class="copy-btn" onclick="copyEmail('${a.contact}',this)">copy</button>`:''}
+          ${a.designation?`<span>· ${a.designation}</span>`:''}
+        </div>
+      </div>
+      <div class="head-controls">
+        <span id="saveInd" class="save-ind">✓ saved</span>
+        <button class="btn" onclick="printAccount(${a.id})" style="font-family:var(--mono);font-size:10px">🖨 Print</button>
+        <select class="es" style="width:140px" onchange="updateAccount(${a.id},{'status':this.value})">
+          ${['In-Progress','PoC Ongoing','Proposal Shared','On Hold','Closed Won','Closed Lost','Dropped','Exploratory'].map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+        <select class="es" style="width:85px" onchange="updateAccount(${a.id},{'priority':this.value})">
+          ${['High','Med','Low'].map(p=>`<option ${a.priority===p?'selected':''}>${p}</option>`).join('')}
+        </select>
+        <select class="es" style="width:80px" onchange="updateAccount(${a.id},{'temperature':this.value})">
+          ${['hot','warm','cold'].map(t=>`<option ${(a.temperature||'warm')===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+
+    <!-- STATUS ROW -->
+    <div class="status-row">
+      <span class="badge ${statusBadgeClass(a.status)}" style="font-size:10px;padding:4px 10px">${a.status}</span>
+      ${prioIcon(a.priority)} <span style="font-size:11px;font-family:var(--mono);color:var(--text3)">${a.priority} priority</span>
+      ${tempIcon(a.temperature||'warm')} <span style="font-size:11px;font-family:var(--mono);color:var(--text3)">${a.temperature||'warm'}</span>
+      ${a.solution_tag?`<span class="sol-tag">${a.solution_tag}</span>`:''}
+      ${a.competitor?`<span class="competitor-badge">⚔ ${a.competitor}</span>`:''}
+    </div>
+
+    ${a.next_action?`
+    <div class="na-banner">
+      <div class="na-arrow">→</div>
+      <div>
+        <div class="na-label">Next Commitment</div>
+        <div class="na-text">${a.next_action}</div>
+        ${a.next_action_by?`<div class="na-due ${new Date(a.next_action_by)<today?'overdue':''}">Due: ${a.next_action_by}</div>`:''}
+      </div>
+    </div>`:''}
+
+    ${isClosed&&a.win_loss_reason?`
+    <div class="wl-card ${a.status==='Closed Won'?'won':'lost'}" style="margin-top:14px">
+      <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:${a.status==='Closed Won'?'var(--green)':'var(--red)'};margin-bottom:5px">${a.status==='Closed Won'?'🏆 Why We Won':'📉 Why We Lost'}</div>
+      <div style="font-size:13px;color:var(--text)">${a.win_loss_reason}</div>
+    </div>`:''}
+
+    <!-- TWO-COLUMN BODY -->
+    <div class="detail-body" style="height:calc(100vh - ${a.next_action?220:180}px)">
+
+      <!-- LEFT: NOTES & ACTIONS -->
+      <div class="detail-left">
+
+        <div class="field-group">
+          <div class="fg-label">Account Notes</div>
+          <textarea class="edit-field" rows="5" placeholder="Key notes about this account…" onchange="updateAccount(${a.id},{'notes':this.value})">${a.notes||''}</textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="fg-label">My Observations</div>
+          <textarea class="edit-field" rows="4" placeholder="Your personal take, risks, opportunities…" onchange="updateAccount(${a.id},{'observations':this.value})">${a.observations||''}</textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="fg-label">Next Action / Commitment</div>
+          <div class="na-row" style="gap:8px;margin-bottom:8px">
+            <input class="edit-inline" style="flex:3" id="naText_${a.id}" value="${a.next_action||''}" placeholder="What did you commit to? e.g. Send SIEM comparison by Friday">
+            <input type="date" class="edit-inline" style="flex:1" id="naDate_${a.id}" value="${a.next_action_by||''}">
+            <button class="btn primary" style="flex-shrink:0" onclick="saveNextAction(${a.id})">Save</button>
+          </div>
+        </div>
+
+        ${isClosed?`
+        <div class="field-group">
+          <div class="fg-label">${a.status==='Closed Won'?'🏆 Why We Won — Notes':'📉 Why We Lost — Notes'}</div>
+          <textarea class="edit-field" rows="3" placeholder="Capture what drove this outcome…" onchange="updateAccount(${a.id},{'win_loss_reason':this.value})">${a.win_loss_reason||''}</textarea>
+        </div>`:''}
+
+        <div class="field-group">
+          <div class="fg-label">Primary Contact</div>
+          <div class="form-row">
+            <div style="flex:2">
+              <div class="form-lbl">Email</div>
+              <input class="edit-inline" value="${a.contact||''}" placeholder="email@company.com" onchange="updateAccount(${a.id},{'contact':this.value})">
+            </div>
+            <div style="flex:1">
+              <div class="form-lbl">Designation</div>
+              <input class="edit-inline" value="${a.designation||''}" placeholder="CISO, IT Manager…" onchange="updateAccount(${a.id},{'designation':this.value})">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: META PANEL -->
+      <div class="detail-right">
+
+        <div class="rp-section">
+          <div class="rp-head">Deal Info</div>
+          <div class="meta-card">
+            <div class="meta-label">Solution</div>
+            <div class="meta-val" style="margin-top:2px;margin-bottom:10px">${a.solution||'—'}</div>
+            <div class="meta-label">OEM</div>
+            <div class="meta-val" style="margin-top:2px">${a.oem||'—'}</div>
+          </div>
+          <div>
+            <div class="form-lbl">Deal Value (₹ Lakhs)</div>
+            <input class="edit-inline" value="${a.value||''}" placeholder="e.g. 12" onchange="updateAccount(${a.id},{'value':this.value})">
+          </div>
+          <div>
+            <div class="form-lbl">Solution Tag</div>
+            <select class="edit-select" onchange="updateAccount(${a.id},{'solution_tag':this.value})">
+              <option value="">-- Select --</option>
+              ${['SIEM','CSPM','VAPT','EDR/XDR','Managed SOC','DLP','SAST/SCA','Email Security','Phishing Simulation','DSPM','API Security','Exploratory','Other'].map(t=>`<option ${a.solution_tag===t?'selected':''}>${t}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="rp-section">
+          <div class="rp-head">Competitor / Incumbent</div>
+          ${a.competitor?`<div class="competitor-badge" style="margin-bottom:6px">⚔ ${a.competitor}</div>`:''}
+          <input class="edit-inline" value="${a.competitor||''}" placeholder="e.g. Akamai, CrowdStrike…" onchange="updateAccount(${a.id},{'competitor':this.value})">
+        </div>
+
+        <div class="rp-section">
+          <div class="rp-head">Timeline</div>
+
+          <div class="fu-card">
+            <div class="meta-label">Follow-up Date</div>
+            ${fDate?`<div class="fu-date-big ${fuClass}">${fDate.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</div>
+            <div class="fu-days ${fuClass}">${fuLabel}</div>`:'<div style="font-size:13px;color:var(--text3);font-family:var(--mono);margin-top:4px">—</div>'}
+          </div>
+          <input type="date" class="edit-inline ${fuClass}" value="${a.followup||''}" onchange="updateAccount(${a.id},{'followup':this.value})" style="margin-top:6px">
+
+          <div style="margin-top:10px">
+            <div class="form-lbl">Last Activity</div>
+            <input type="date" class="edit-inline" value="${a.last_activity||''}" onchange="updateAccount(${a.id},{'last_activity':this.value})">
+          </div>
+        </div>
+
+        <div class="rp-section">
+          <div class="rp-head">Quick Access</div>
+          <button class="btn" style="width:100%;font-family:var(--mono);font-size:10px;margin-bottom:6px" onclick="state.activeTab='stakeholders';document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===1));renderMain()">→ View Stakeholders</button>
+          <button class="btn" style="width:100%;font-family:var(--mono);font-size:10px;margin-bottom:6px" onclick="state.activeTab='proposals';document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===2));renderMain()">→ View Proposals</button>
+          <button class="btn" style="width:100%;font-family:var(--mono);font-size:10px" onclick="state.activeTab='notes';document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===3));renderMain()">→ Interaction Log</button>
+        </div>
+
+      </div>
+    </div>
+  `;
+}
+
+async function saveNextAction(id) {
+  const text=document.getElementById('naText_'+id).value.trim();
+  const date=document.getElementById('naDate_'+id).value;
+  await updateAccount(id,{next_action:text,next_action_by:date||null});
+  renderMain();
+}
+
+// ── PRINT ────────────────────────────────────────────────────────────────────
+function printAccount(id) {
+  const a=accounts.find(x=>x.id===id); if(!a) return;
+  const acctS=stakeholders.filter(s=>s.account_id===id);
+  const acctP=proposals.filter(p=>p.account_id===id);
+  const win=window.open('','_blank');
+  win.document.write(`<html><head><title>${a.name} — SA Notes</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>body{font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:#111;padding:32px;max-width:800px;margin:0 auto;}h1{font-size:22px;font-weight:700;margin-bottom:4px;}.meta{font-size:11px;color:#666;font-family:'IBM Plex Mono',monospace;margin-bottom:20px;}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}.kv{border:1px solid #ddd;border-radius:6px;padding:10px 12px;}.kl{font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#888;margin-bottom:3px;font-family:'IBM Plex Mono',monospace;}.kv div:last-child{font-size:13px;font-weight:500;}h3{font-size:10px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.1em;color:#888;border-bottom:1px solid #ddd;padding-bottom:6px;margin:16px 0 10px;}.nb{background:#f5f5f5;border-radius:6px;padding:12px;font-size:13px;line-height:1.6;}.na{background:#eff4ff;border:1px solid #c7d7fe;border-radius:6px;padding:12px;margin-bottom:16px;}table{width:100%;border-collapse:collapse;}th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#888;border-bottom:1px solid #ddd;padding:6px 10px;font-family:'IBM Plex Mono',monospace;}td{padding:8px 10px;border-bottom:1px solid #eee;font-size:12px;}</style></head><body>
+  <h1>${a.name}</h1><div class="meta">${a.contact} · ${a.city} · ${a.status} · ${a.priority} Priority · ${a.solution_tag||a.solution}</div>
+  ${a.next_action?`<div class="na"><strong>→ Next Action:</strong> ${a.next_action}${a.next_action_by?' <em>(by '+a.next_action_by+')</em>':''}</div>`:''}
+  <div class="grid"><div class="kv"><div class="kl">Solution</div><div>${a.solution}</div></div><div class="kv"><div class="kl">OEM</div><div>${a.oem}</div></div><div class="kv"><div class="kl">Competitor</div><div>${a.competitor||'—'}</div></div><div class="kv"><div class="kl">Deal Value</div><div>${a.value?'₹'+a.value+'L':'—'}</div></div><div class="kv"><div class="kl">Follow-up</div><div>${a.followup||'—'}</div></div><div class="kv"><div class="kl">Temperature</div><div>${a.temperature||'—'}</div></div></div>
+  <h3>Account Notes</h3><div class="nb">${(a.notes||'—').replace(/\n/g,'<br>')}</div>
+  <h3>My Observations</h3><div class="nb">${(a.observations||'—').replace(/\n/g,'<br>')}</div>
+  ${acctS.length?`<h3>Stakeholders</h3><table><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Influence</th></tr></thead><tbody>${acctS.map(s=>`<tr><td>${s.name}</td><td>${s.role}</td><td>${s.email}</td><td>${s.influence}</td></tr>`).join('')}</tbody></table>`:''}
+  ${acctP.length?`<h3>Proposals</h3><table><thead><tr><th>Name</th><th>Status</th><th>Value</th></tr></thead><tbody>${acctP.map(p=>`<tr><td>${p.name}</td><td>${p.status}</td><td>${p.value?'₹'+p.value+'L':'—'}</td></tr>`).join('')}</tbody></table>`:''}
+  <script>window.print();<\/script></body></html>`);
+  win.document.close();
+}
+
+// ── STAKEHOLDERS ─────────────────────────────────────────────────────────────
+function renderStakeholders(a, mc) {
+  const acctS=stakeholders.filter(s=>s.account_id===a.id);
+  mc.innerHTML=`
+    <div style="padding:22px 28px">
+      <div style="font-size:20px;font-weight:600;letter-spacing:-0.03em;margin-bottom:4px">${a.name} — Stakeholders</div>
+      <div style="font-size:11px;font-family:var(--mono);color:var(--text3);margin-bottom:20px">${acctS.length} contact${acctS.length!==1?'s':''} tracked</div>
+      <div class="field-group">
+        <div class="fg-label">Add Stakeholder</div>
+        <div class="add-form">
+          <div class="form-row">
+            <div style="flex:2"><div class="form-lbl">Name *</div><input class="edit-inline" id="stk_name" placeholder="e.g. Rajesh Kumar"></div>
+            <div style="flex:1"><div class="form-lbl">Role</div><input class="edit-inline" id="stk_role" placeholder="CISO, IT Manager…"></div>
+            <div style="flex:1"><div class="form-lbl">Influence</div><select class="edit-select" id="stk_inf"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+          </div>
+          <div class="form-row">
+            <div style="flex:2"><div class="form-lbl">Email</div><input class="edit-inline" id="stk_email" placeholder="name@company.com"></div>
+            <div style="flex:1"><div class="form-lbl">Phone</div><input class="edit-inline" id="stk_phone" placeholder="+91 98…"></div>
+          </div>
+          <div style="margin-bottom:8px"><div class="form-lbl">Notes</div><input class="edit-inline" id="stk_notes" placeholder="e.g. Champion. Approves budgets above ₹5L."></div>
+          <button class="btn primary" onclick="addStakeholder(${a.id})">+ Add Stakeholder</button>
+        </div>
+      </div>
+      ${acctS.length===0?'<div class="empty-state" style="padding:20px"><div>No stakeholders added yet</div></div>':''}
+      ${acctS.map(s=>`
+        <div class="stk-card">
+          <div class="stk-avatar">${initials(s.name)}</div>
+          <div class="stk-info">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">
+              <div class="stk-name">${s.name}</div>
+              <span class="${s.influence==='High'?'inf-hi':s.influence==='Low'?'inf-low':'inf-med'}">${s.influence||'Medium'}</span>
+            </div>
+            <div class="stk-role">${s.role||'—'}</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
+              ${s.email?`<a href="mailto:${s.email}" class="stk-email">${s.email}</a><button class="copy-btn" onclick="copyEmail('${s.email}',this)">copy</button>`:''}
+              ${s.phone?`<span style="font-size:11px;font-family:var(--mono);color:var(--text3)">${s.phone}</span>`:''}
+            </div>
+            ${s.notes?`<div style="font-size:11px;color:var(--text3);margin-top:4px">${s.notes}</div>`:''}
+          </div>
+          <button class="del-btn" onclick="deleteStakeholder(${s.id})">✕</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function addStakeholder(accountId) {
+  const name=document.getElementById('stk_name').value.trim(); if(!name) return;
+  const row={account_id:accountId,name,role:document.getElementById('stk_role').value.trim(),influence:document.getElementById('stk_inf').value,email:document.getElementById('stk_email').value.trim(),phone:document.getElementById('stk_phone').value.trim(),notes:document.getElementById('stk_notes').value.trim()};
+  let data; try{const arr=await sb.insert('stakeholders',row);data=arr[0];}catch(e){showToast('Error: '+e.message,'error');return;}
+  stakeholders.push(data); showToast('Stakeholder added','success'); renderMain();
+}
+
+async function deleteStakeholder(id) {
+  try{await sb.delete('stakeholders',id);}catch(e){showToast('Error: '+e.message,'error');return;}
+  stakeholders=stakeholders.filter(s=>s.id!==id); renderMain();
+}
+
+// ── PROPOSALS ────────────────────────────────────────────────────────────────
+function renderProposals(a, mc) {
+  const acctP=proposals.filter(p=>p.account_id===a.id);
+  mc.innerHTML=`
+    <div style="padding:22px 28px">
+      <div style="font-size:20px;font-weight:600;letter-spacing:-0.03em;margin-bottom:4px">${a.name} — Proposals</div>
+      <div style="font-size:11px;font-family:var(--mono);color:var(--text3);margin-bottom:20px">${a.solution} · ${a.oem}</div>
+      <div class="field-group">
+        <div class="fg-label">Add Proposal</div>
+        <div class="add-form">
+          <div class="form-row">
+            <div style="flex:2"><div class="form-lbl">Proposal Name</div><input class="edit-inline" id="propName" placeholder="e.g. Splunk Enterprise – SIEM BoQ v2"></div>
+            <div style="flex:1"><div class="form-lbl">Status</div><select class="edit-select" id="propStatus"><option>Active</option><option>Sent</option><option>Accepted</option><option>Rejected</option><option>Draft</option></select></div>
+          </div>
+          <div class="form-row">
+            <div style="flex:3"><div class="form-lbl">Doc Link</div><input class="edit-inline" id="propLink" placeholder="https://docs.google.com/…"></div>
+            <div style="flex:1"><div class="form-lbl">Value (₹ L)</div><input class="edit-inline" id="propVal" placeholder="e.g. 24"></div>
+          </div>
+          <button class="btn primary" onclick="addProposal(${a.id})">+ Add Proposal</button>
+        </div>
+      </div>
+      ${acctP.length===0?'<div class="empty-state" style="padding:20px"><div>No proposals yet</div></div>':''}
+      ${acctP.map(p=>`
+        <div class="prop-card">
+          <div class="prop-icon">📄</div>
+          <div class="prop-info">
+            <div class="prop-name">${p.name}</div>
+            <div class="prop-meta">${p.created_at?new Date(p.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):''} · ${p.status}${p.value?' · ₹'+p.value+'L':''}</div>
+            ${p.link?`<a class="prop-link" href="${p.link}" target="_blank">${p.link}</a>`:'<span style="font-size:11px;color:var(--text3);font-family:var(--mono)">no link</span>'}
+          </div>
+          <button class="del-btn" onclick="deleteProposal(${p.id})">✕</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function addProposal(accountId) {
+  const name=document.getElementById('propName').value.trim(); if(!name) return;
+  const row={account_id:accountId,name,status:document.getElementById('propStatus').value,link:document.getElementById('propLink').value.trim(),value:document.getElementById('propVal').value.trim()};
+  let data; try{const arr=await sb.insert('proposals',row);data=arr[0];}catch(e){showToast('Error: '+e.message,'error');return;}
+  proposals.push(data); showToast('Proposal added','success'); renderMain();
+}
+
+async function deleteProposal(id) {
+  try{await sb.delete('proposals',id);}catch(e){showToast('Error: '+e.message,'error');return;}
+  proposals=proposals.filter(p=>p.id!==id); renderMain();
+}
+
+// ── INTERACTION NOTES ────────────────────────────────────────────────────────
+function renderNotes(a, mc) {
+  const acctN=interactionNotes.filter(n=>n.account_id===a.id);
+  mc.innerHTML=`
+    <div style="padding:22px 28px">
+      <div style="font-size:20px;font-weight:600;letter-spacing:-0.03em;margin-bottom:4px">${a.name} — Interaction Log</div>
+      <div style="font-size:11px;font-family:var(--mono);color:var(--text3);margin-bottom:20px">Running log of all interactions</div>
+      <div class="field-group">
+        <div class="fg-label">Log an Interaction</div>
+        <div class="add-form">
+          <div class="form-row">
+            <div style="flex:1"><div class="form-lbl">Type</div><select class="edit-select" id="noteType"><option>Call</option><option>Email</option><option>Meeting</option><option>In-Person</option><option>Demo</option><option>PoC Review</option><option>Proposal Walk-through</option><option>Other</option></select></div>
+            <div style="flex:1"><div class="form-lbl">Date</div><input type="date" class="edit-inline" id="noteDate" value="${new Date().toISOString().split('T')[0]}"></div>
+          </div>
+          <div style="margin-bottom:8px"><div class="form-lbl">Key Observations</div><textarea class="edit-field" id="noteText" rows="3" placeholder="What happened? What did the customer say? Key signals…"></textarea></div>
+          <div style="margin-bottom:8px"><div class="form-lbl">Action Items / Commitment</div><input class="edit-inline" id="noteActions" placeholder="e.g. Send SIEM comparison by Friday"></div>
+          <button class="btn primary" onclick="addNote(${a.id})">+ Log Interaction</button>
+        </div>
+      </div>
+      ${acctN.length===0?'<div class="empty-state" style="padding:20px"><div>No interactions logged yet</div></div>':''}
+      ${[...acctN].sort((x,y)=>new Date(y.created_at)-new Date(x.created_at)).map(n=>`
+        <div class="note-entry">
+          <div class="note-header">
+            <div class="note-date">${n.date}</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="note-type">${n.type}</span>
+              <button class="del-btn" onclick="deleteNote(${n.id})">✕</button>
+            </div>
+          </div>
+          <div class="note-text">${n.text.replace(/\n/g,'<br>')}</div>
+          ${n.actions?`<div class="note-actions-txt">→ ${n.actions}</div>`:''}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function addNote(accountId) {
+  const text=document.getElementById('noteText').value.trim(); if(!text) return;
+  const row={account_id:accountId,type:document.getElementById('noteType').value,date:document.getElementById('noteDate').value,text,actions:document.getElementById('noteActions').value.trim()};
+  let data; try{const arr=await sb.insert('interaction_notes',row);data=arr[0];}catch(e){showToast('Error: '+e.message,'error');return;}
+  interactionNotes.push(data); showToast('Interaction logged','success'); renderMain();
+}
+
+async function deleteNote(id) {
+  try{await sb.delete('interaction_notes',id);}catch(e){showToast('Error: '+e.message,'error');return;}
+  interactionNotes=interactionNotes.filter(n=>n.id!==id); renderMain();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────────
+function renderDashboard(mc) {
+  const total=accounts.length;
+  const high=accounts.filter(a=>a.priority==='High').length;
+  const active=accounts.filter(a=>a.status==='In-Progress').length;
+  const won=accounts.filter(a=>a.status==='Closed Won').length;
+  const hot=accounts.filter(a=>a.temperature==='hot').length;
+  const totalVal=accounts.reduce((s,a)=>s+(parseFloat(a.value)||0),0);
+
+  const stageOrder=['Exploratory','In-Progress','PoC Ongoing','Proposal Shared','On Hold','Closed Won','Closed Lost','Dropped'];
+  const stageColors={Exploratory:'#22d3ee','In-Progress':'#4f8eff','PoC Ongoing':'#f5c542','Proposal Shared':'#a07cf8','On Hold':'#f08c3c','Closed Won':'#2dd4a0','Closed Lost':'#f05c5c',Dropped:'#5a6070'};
+  const byStage=stageOrder.map(s=>({s,count:accounts.filter(a=>a.status===s).length,color:stageColors[s]})).filter(x=>x.count>0);
+  const maxStage=Math.max(...byStage.map(x=>x.count));
+
+  const today=new Date();
+  const followups=accounts.filter(a=>a.followup).map(a=>({...a,days:Math.ceil((new Date(a.followup)-today)/86400000)})).filter(a=>a.days<=7).sort((a,b)=>a.days-b.days);
+
+  const allTags=[...new Set(accounts.map(a=>a.solution_tag).filter(Boolean))];
+  const byTag=allTags.map(t=>({t,count:accounts.filter(a=>a.solution_tag===t).length})).sort((a,b)=>b.count-a.count);
+
+  const closedWon=accounts.filter(a=>a.status==='Closed Won');
+  const closedLost=accounts.filter(a=>a.status==='Closed Lost');
+
+  mc.innerHTML=`
+    <div class="dash-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px">
+        <div>
+          <div style="font-size:18px;font-weight:600;letter-spacing:-0.02em;margin-bottom:3px">Pipeline Overview</div>
+          <div style="font-size:11px;font-family:var(--mono);color:var(--text3)">FY 25–26 · ${total} accounts tracked</div>
+        </div>
+        <div style="font-size:10px;font-family:var(--mono);color:var(--text3)">Refreshed ${now()}</div>
+      </div>
+
+      <div class="dash-stat-grid">
+        <div class="stat-card"><div class="stat-label">Total Accounts</div><div class="stat-val" style="color:var(--text)">${total}</div></div>
+        <div class="stat-card"><div class="stat-label">In Progress</div><div class="stat-val" style="color:var(--accent)">${active}</div></div>
+        <div class="stat-card"><div class="stat-label">High Priority</div><div class="stat-val" style="color:var(--red)">${high}</div></div>
+        <div class="stat-card"><div class="stat-label">🔥 Hot</div><div class="stat-val" style="color:var(--orange)">${hot}</div></div>
+        <div class="stat-card"><div class="stat-label">Closed Won</div><div class="stat-val" style="color:var(--green)">${won}</div></div>
+      </div>
+
+      ${totalVal>0?`<div class="stat-card" style="display:inline-flex;gap:24px;align-items:center;padding:12px 20px;margin-bottom:20px"><div><div class="stat-label">Total Pipeline Value</div><div style="font-size:22px;font-weight:600;color:var(--accent)">₹${totalVal.toFixed(1)}L</div></div></div>`:''}
+
+      <div class="ds-section">
+        <div class="ds-head">Deal Stage Funnel</div>
+        ${byStage.map(x=>`
+          <div class="funnel-row" onclick="filterAndGo('${x.s}')">
+            <div class="funnel-lbl">${x.s}</div>
+            <div class="funnel-track">
+              <div class="funnel-fill" style="width:${Math.round((x.count/maxStage)*100)}%;background:${x.color}18;border-left:3px solid ${x.color}">
+                <span class="funnel-count" style="color:${x.color}">${x.count}</span>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="ds-split">
+        <div class="ds-section">
+          <div class="ds-head">By Solution Tag</div>
+          <table class="ds-table">
+            <thead><tr><th>Tag</th><th>Count</th></tr></thead>
+            <tbody>${byTag.map(x=>`<tr><td><span class="sol-tag">${x.t}</span></td><td style="font-weight:500">${x.count}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+        <div class="ds-section">
+          <div class="ds-head">Follow-ups Due (Next 7 Days)</div>
+          ${followups.length===0?'<div style="font-size:12px;color:var(--text3);font-family:var(--mono);padding:12px 0">No follow-ups in the next 7 days.</div>':followups.map(a=>`
+            <div class="note-entry" style="cursor:pointer;padding:10px 12px" onclick="selectAndView(${a.id})">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div style="font-size:13px;font-weight:500">${a.name}</div>
+                  <div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:2px">${a.city} · ${a.solution_tag||a.solution}</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="note-date ${a.days<=0?'overdue':a.days<=3?'due-soon':''}">${a.days<=0?'⚠ OVERDUE':a.days===1?'Tomorrow':a.days+'d'}</div>
+                  <span class="badge ${statusBadgeClass(a.status)}" style="margin-top:4px;display:inline-block">${a.status}</span>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      ${(closedWon.length+closedLost.length)>0?`
+        <div class="ds-section">
+          <div class="ds-head">Win / Loss Record (${won} Won · ${closedLost.length} Lost)</div>
+          <table class="ds-table">
+            <thead><tr><th>Account</th><th>Outcome</th><th>Competitor</th><th>Reason</th></tr></thead>
+            <tbody>
+              ${[...closedWon,...closedLost].map(a=>`<tr onclick="selectAndView(${a.id})">
+                <td style="font-weight:500">${a.name}</td>
+                <td><span class="badge ${a.status==='Closed Won'?'s-won':'s-lost'}">${a.status==='Closed Won'?'WON':'LOST'}</span></td>
+                <td style="font-size:11px;color:var(--text3);font-family:var(--mono)">${a.competitor||'—'}</td>
+                <td style="font-size:11px;color:var(--text3)">${a.win_loss_reason?a.win_loss_reason.substring(0,60)+'…':'—'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `:''}
+    </div>
+  `;
+}
+
+function filterAndGo(status){ state.filter=status; state.activeTab='detail'; state.selected=null; document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); renderSidebar(); renderMain(); }
+function selectAndView(id){ state.selected=id; state.activeTab='detail'; document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===0)); renderSidebar(); renderMain(); }
+
+// ── MODAL ────────────────────────────────────────────────────────────────────
+function openModal(){ document.getElementById('newAcctModal').classList.add('open'); }
+function closeModal(){ document.getElementById('newAcctModal').classList.remove('open'); }
+
+async function createAccount() {
+  const name=document.getElementById('na_name').value.trim(); if(!name){showToast('Account name required','error');return;}
+  const row={name,city:document.getElementById('na_city').value,contact:document.getElementById('na_contact').value.trim(),designation:document.getElementById('na_desig').value.trim(),solution:document.getElementById('na_sol').value.trim(),oem:document.getElementById('na_oem').value.trim(),status:document.getElementById('na_status').value,priority:document.getElementById('na_prio').value,temperature:document.getElementById('na_temp').value,competitor:document.getElementById('na_comp').value.trim(),solution_tag:document.getElementById('na_tag').value,notes:'',observations:'',value:''};
+  let data; try{const arr=await sb.insert('accounts',row);data=arr[0];}catch(e){showToast('Error: '+e.message,'error');return;}
+  accounts.push(data); closeModal(); showToast('Account created','success');
+  state.selected=data.id; state.activeTab='detail'; renderSidebar(); renderMain();
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+async function init() {
+  try {
+    await loadAll();
+    await seedIfEmpty();
+    connectRealtime();
+    document.getElementById('loadingOverlay').style.display='none';
+    renderSidebar();
+    renderMain();
+  } catch(err) {
+    console.error('Init error:',err);
+    const isNet=err.message.includes('NetworkError')||err.message.includes('fetch');
+    document.getElementById('loadingOverlay').innerHTML=`
+      <div style="font-family:'IBM Plex Mono',monospace;max-width:500px;padding:32px;background:#111318;border:1px solid #1e2330;border-radius:12px;margin:24px;">
+        <div style="font-size:22px;margin-bottom:14px;text-align:center">&#9888;</div>
+        <div style="color:#f05c5c;font-size:14px;font-weight:600;margin-bottom:16px;text-align:center">Cannot connect to Supabase from this preview</div>
+        <div style="color:#5a6070;font-size:10px;background:#0a0b0e;padding:8px 12px;border-radius:6px;margin-bottom:20px;word-break:break-all">${err.message}</div>
+        <div style="color:#f5c542;font-size:10px;margin-bottom:8px;letter-spacing:0.08em;text-transform:uppercase">How to fix &mdash; run locally:</div>
+        <div style="color:#e2e6f0;font-size:11px;line-height:2.2;margin-bottom:12px">
+          1. Click the <strong style="color:#4f8eff">Download</strong> arrow (top-right of this panel)<br>
+          2. Open terminal in the folder where file was saved<br>
+          3. Run:
+        </div>
+        <div style="background:#0a0b0e;border:1px solid #1e2330;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#2dd4a0;">python3 -m http.server 8080</div>
+        <div style="color:#e2e6f0;font-size:11px;line-height:2;margin-bottom:18px">
+          4. Open: <span style="color:#4f8eff">http://localhost:8080/sa-notes.html</span>
+        </div>
+        <div style="color:#5a6070;font-size:10px;padding-top:14px;border-top:1px solid #1e2330;margin-bottom:16px">
+          The Claude.ai sandbox blocks external network requests. A local HTTP server bypasses this.
+        </div>
+        <div style="text-align:center">
+          <button onclick="location.reload()" style="background:#4f8eff;color:#fff;border:none;padding:9px 22px;border-radius:6px;cursor:pointer;font-size:11px;font-family:monospace">&#8635; Retry</button>
+        </div>
+      </div>`;
+    setSyncStatus('error');
+  }
+}
+
+setTimeout(()=>{
+  const ol=document.getElementById('loadingOverlay');
+  if(ol&&ol.style.display!=='none'){
+    const t=document.getElementById('loadingTimeout'); if(t) t.style.display='block';
+    const lt=document.getElementById('loadingTxt'); if(lt) lt.textContent='Still connecting…';
+  }
+},6000);
+
+init();
+</script>
+</body>
+</html>
